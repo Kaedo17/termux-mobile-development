@@ -1,0 +1,40 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Post-installation script for termux-sdk
+
+set -e
+
+echo "Setting up Android SDK environment..."
+
+# Create environment file if it doesn't exist
+mkdir -p "${PREFIX}/etc/profile.d"
+if [ ! -f "${PREFIX}/etc/profile.d/flutter-dev.sh" ]; then
+    cat > "${PREFIX}/etc/profile.d/flutter-dev.sh" << 'EOF'
+# Flutter Development Environment (installed by termux-sdk)
+
+export ANDROID_SDK_ROOT="${PREFIX}/opt/android-sdk"
+export ANDROID_HOME="${PREFIX}/opt/android-sdk"
+export JAVA_HOME="${PREFIX}/opt/openjdk"
+export PATH="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${PATH}"
+export PATH="${ANDROID_SDK_ROOT}/platform-tools:${PATH}"
+EOF
+    chmod 644 "${PREFIX}/etc/profile.d/flutter-dev.sh"
+else
+    # Append SDK paths to existing env file
+    if ! grep -q "ANDROID_SDK_ROOT" "${PREFIX}/etc/profile.d/flutter-dev.sh"; then
+        cat >> "${PREFIX}/etc/profile.d/flutter-dev.sh" << 'EOF'
+export ANDROID_SDK_ROOT="${PREFIX}/opt/android-sdk"
+export ANDROID_HOME="${PREFIX}/opt/android-sdk"
+export JAVA_HOME="${PREFIX}/opt/openjdk"
+export PATH="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${PATH}"
+export PATH="${ANDROID_SDK_ROOT}/platform-tools:${PATH}"
+EOF
+    fi
+fi
+
+echo ""
+echo "Android SDK installed!"
+echo "  Platform tools: $(ls "${PREFIX}/opt/android-sdk/platform-tools/adb" 2>/dev/null && echo 'available' || echo 'check manually')"
+echo "  Build tools: ${PREFIX}/opt/android-sdk/build-tools/"
+echo ""
+
+exit 0

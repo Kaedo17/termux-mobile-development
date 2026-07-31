@@ -1,0 +1,17 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Pre-installation script for termux-sdk
+set -e
+
+# Ensure p7zip is available for extraction
+if ! command -v 7z >/dev/null 2>&1 && ! command -v 7zz >/dev/null 2>&1; then
+    echo "Installing p7zip..."
+    pkg install -y p7zip
+fi
+
+# Ensure Java is available
+if ! command -v java >/dev/null 2>&1; then
+    echo "Installing OpenJDK 17..."
+    pkg install -y openjdk-17
+fi
+
+exit 0

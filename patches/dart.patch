@@ -1,0 +1,20 @@
+From: termux-flutter-installer
+Subject: Dart SDK basic Termux patch (simplified)
+
+This is a simplified version of the Dart Termux patch that only
+modifies the globals.h to report Linux instead of Android.
+
+---
+diff --git a/runtime/platform/globals.h b/runtime/platform/globals.h
+--- a/runtime/platform/globals.h
++++ b/runtime/platform/globals.h
+@@ -50,7 +50,11 @@
+ #define DART_HOST_OS_MACOS 1
+ #elif defined(__ANDROID__)
++#if defined(__TERMUX__)
++#define DART_HOST_OS_LINUX 1
++#else
+ #define DART_HOST_OS_ANDROID 1
++#endif
+ #elif defined(__linux__)
+ #define DART_HOST_OS_LINUX 1

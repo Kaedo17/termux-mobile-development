@@ -1,0 +1,17 @@
+Package: termux-ndk
+Version: 29.0.14206865
+Architecture: aarch64
+Maintainer: termux-flutter-installer contributors
+Depends: p7zip
+Homepage: https://github.com/lzhiyong/termux-ndk
+Description: Android NDK r29 for Termux (aarch64)
+ Android NDK with Clang 21.0.0 toolchain, statically compiled with
+ Zig and musl libc for native Termux usage.
+ .
+ Supports aarch64 devices running Android 9+.
+ .
+ Includes:
+  - Clang/LLVM 21.0.0
+  - LLD linker
+  - LLVM tools (ar, ranlib, readelf, nm, strip)
+  - Android platform headers

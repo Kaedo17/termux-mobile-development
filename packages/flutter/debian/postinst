@@ -1,0 +1,45 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Post-installation script for termux-flutter
+
+set -e
+
+echo "Setting up Flutter environment..."
+
+# Create environment file
+mkdir -p "${PREFIX}/etc/profile.d"
+cat > "${PREFIX}/etc/profile.d/flutter-dev.sh" << 'EOF'
+# Flutter Development Environment (installed by termux-flutter)
+
+export ANDROID_SDK_ROOT="${PREFIX}/opt/android-sdk"
+export ANDROID_HOME="${PREFIX}/opt/android-sdk"
+export ANDROID_NDK="${PREFIX}/opt/android-ndk-r29"
+export JAVA_HOME="${PREFIX}/opt/openjdk"
+export FLUTTER_ROOT="${PREFIX}/opt/flutter"
+
+export PATH="${FLUTTER_ROOT}/bin:${PATH}"
+export PATH="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${PATH}"
+export PATH="${ANDROID_SDK_ROOT}/platform-tools:${PATH}"
+export PATH="${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin:${PATH}"
+EOF
+chmod 644 "${PREFIX}/etc/profile.d/flutter-dev.sh"
+
+# Create wrapper script
+cat > "${PREFIX}/bin/flutter" << 'WRAPPER'
+#!/data/data/com.termux/files/usr/bin/sh
+export ANDROID_SDK_ROOT="${PREFIX}/opt/android-sdk"
+export ANDROID_HOME="${PREFIX}/opt/android-sdk"
+export ANDROID_NDK="${PREFIX}/opt/android-ndk-r29"
+exec "${PREFIX}/opt/flutter/bin/flutter" "$@"
+WRAPPER
+chmod 755 "${PREFIX}/bin/flutter"
+
+echo ""
+echo "Flutter installed successfully!"
+echo ""
+echo "To get started:"
+echo "  1. Restart your shell: source ${PREFIX}/etc/profile.d/flutter-dev.sh"
+echo "  2. Verify: flutter doctor -v"
+echo "  3. Create app: flutter create my_app"
+echo ""
+
+exit 0

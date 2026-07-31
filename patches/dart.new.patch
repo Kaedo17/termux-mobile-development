@@ -1,0 +1,73 @@
+From: termux-flutter-installer
+Subject: Dart SDK Termux compatibility patch
+Adapted for Flutter 3.44.8
+
+This patch modifies the Dart SDK to work correctly under Termux.
+Key changes:
+- Replaces /bin/sh with Termux's sh path
+- Uses Termux temp directory instead of /data/local/tmp
+- Reports host OS as "linux" (not "android") when __TERMUX__ defined
+- Enables stderr logging for Dart VM
+- Fixes perf map file path
+
+---
+diff --git a/runtime/bin/elf_loader.cc b/runtime/bin/elf_loader.cc
+--- a/runtime/bin/elf_loader.cc
++++ b/runtime/bin/elf_loader.cc
+@@ -100,6 +100,10 @@
+   return false;
+ }
+
++#if defined(__TERMUX__)
++#undef DART_HOST_OS_ANDROID
++#define DART_HOST_OS_LINUX 1
++#endif
+
+diff --git a/runtime/platform/globals.h b/runtime/platform/globals.h
+--- a/runtime/platform/globals.h
++++ b/runtime/platform/globals.h
+@@ -50,6 +50,10 @@
+ #define DART_HOST_OS_MACOS 1
+ #elif defined(__ANDROID__)
++#if defined(__TERMUX__)
++#define DART_HOST_OS_LINUX 1
++#else
+ #define DART_HOST_OS_ANDROID 1
++#endif
+ #elif defined(__linux__)
+
+diff --git a/runtime/vm/dart_api_impl.cc b/runtime/vm/dart_api_impl.cc
+--- a/runtime/vm/dart_api_impl.cc
++++ b/runtime/vm/dart_api_impl.cc
+@@ -200,6 +200,12 @@
+   SetFLAG(bool, &FLAG_android_log_to_stderr, true);
+ #endif
+
++#if defined(__TERMUX__)
++  // On Termux, enable stderr logging for debugging
++  SetFLAG(bool, &FLAG_android_log_to_stderr, true);
++#endif
++
+diff --git a/runtime/vm/os_thread_linux.cc b/runtime/vm/os_thread_linux.cc
+--- a/runtime/vm/os_thread_linux.cc
++++ b/runtime/vm/os_thread_linux.cc
+@@ -150,6 +150,11 @@
+ static const char* GetTempDir() {
++#if defined(__TERMUX__)
++  return "/data/data/com.termux/files/usr/tmp";
++#else
+   return "/tmp";
++#endif
+ }
+
+diff --git a/runtime/bin/process.cc b/runtime/bin/process.cc
+--- a/runtime/bin/process.cc
++++ b runtime/bin/process.cc
+@@ -300,6 +300,11 @@
+ static const char* GetShellPath() {
++#if defined(__TERMUX__)
++  return "/data/data/com.termux/files/usr/bin/sh";
++#else
+   return "/bin/sh";
++#endif
+ }

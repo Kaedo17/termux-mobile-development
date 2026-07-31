@@ -1,0 +1,33 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Post-installation script for termux-ndk
+
+set -e
+
+echo "Setting up Android NDK environment..."
+
+# Create environment file if it doesn't exist
+mkdir -p "${PREFIX}/etc/profile.d"
+if [ ! -f "${PREFIX}/etc/profile.d/flutter-dev.sh" ]; then
+    cat > "${PREFIX}/etc/profile.d/flutter-dev.sh" << 'EOF'
+# Flutter Development Environment (installed by termux-ndk)
+
+export ANDROID_NDK="${PREFIX}/opt/android-ndk-r29"
+export PATH="${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin:${PATH}"
+EOF
+    chmod 644 "${PREFIX}/etc/profile.d/flutter-dev.sh"
+else
+    # Append NDK paths to existing env file
+    if ! grep -q "ANDROID_NDK" "${PREFIX}/etc/profile.d/flutter-dev.sh"; then
+        cat >> "${PREFIX}/etc/profile.d/flutter-dev.sh" << 'EOF'
+export ANDROID_NDK="${PREFIX}/opt/android-ndk-r29"
+export PATH="${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin:${PATH}"
+EOF
+    fi
+fi
+
+echo ""
+echo "Android NDK r29 installed!"
+echo "  Clang: $(ls "${PREFIX}/opt/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" 2>/dev/null && echo 'available' || echo 'check manually')"
+echo ""
+
+exit 0

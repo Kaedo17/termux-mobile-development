@@ -1,0 +1,32 @@
+From: termux-flutter-installer
+Subject: Skia Termux compatibility patch
+Adapted for Flutter 3.44.8
+
+This patch modifies Skia to treat Termux as Linux rather than Android.
+Key change:
+- Adds !defined(__TERMUX__) check to Android detection macro
+
+---
+diff --git a/include/private/base/SkFeatures.h b/include/private/base/SkFeatures.h
+--- a/include/private/base/SkFeatures.h
++++ b/include/private/base/SkFeatures.h
+@@ -50,6 +50,10 @@
+   #define SK_BUILD_FOR_ANDROID 1
+ #endif
+
++#if defined(__ANDROID__) && defined(__TERMUX__)
++  #undef SK_BUILD_FOR_ANDROID
++  #define SK_BUILD_FOR_LINUX 1
++#endif
+
+diff --git a/src/ports/SkMemory_malloc.cpp b/src/ports/SkMemory_malloc.cpp
+--- a/src/ports/SkMemory_malloc.cpp
++++ b/src/ports/SkMemory_malloc.cpp
+@@ -100,6 +100,11 @@
+ #include <malloc.h>
+
++#if defined(__TERMUX__)
++#include <unistd.h>
++// Termux: Use standard Linux memory functions
++#endif
++

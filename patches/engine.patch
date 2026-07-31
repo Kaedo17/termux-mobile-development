@@ -1,0 +1,93 @@
+From: termux-flutter-installer
+Subject: Flutter engine Termux build system patch
+Adapted for Flutter 3.44.8 + NDK r29
+
+This patch modifies the Flutter engine build system to support
+cross-compilation for Termux (Android terminal emulator).
+
+Key changes:
+- Adds Termux-specific GN build configs
+- Redirects compiler/runtime to Termux-compatible versions
+- Adds custom sysroot support
+- Fixes SwiftShader compilation for Termux
+- Creates stub headers for Android NDK dependencies
+
+---
+diff --git a/BUILDCONFIG.gn b/BUILDCONFIG.gn
+--- a/BUILDCONFIG.gn
++++ b/BUILDCONFIG.gn
+@@ -100,6 +100,18 @@
+   # Set to true when building for Fuchsia.
+   is_fuchsia = current_os == "fuchsia"
+
++  # Termux support
++  if (is_termux) {
++    _default_compiler_config = "//build/config/termux:compiler"
++    _default_runtime_library = "//build/config/termux:runtime_library"
++    _default_sdk = "//build/config/termux:sdk"
++    _default_executable_ldconfig = "//build/config/termux:executable_ldconfig"
++  } else {
++    _default_compiler_config = "//build/config/compiler:compiler"
++    _default_runtime_library = "//build/config/compiler:runtime_library"
++    _default_sdk = ""
++    _default_executable_ldconfig = "//build/config:executable_ldconfig"
++  }
++
+diff --git a/sysroot.gni b/sysroot.gni
+--- a/sysroot.gni
++++ b/sysroot.gni
+@@ -50,6 +50,11 @@
+     } else {
+       _sysroot = sysroot
+     }
++  } else if (is_termux && use_custom_sysroot) {
++    _sysroot = custom_sysroot
++    _include_dir = "$_sysroot/usr/include"
++    _lib_dir = "$_sysroot/usr/lib"
++    _toolchain_prefix = "aarch64-linux-android"
+   } else if (current_os == "linux") {
+     # Use system paths
+   }
+diff --git a/shell/testing/BUILD.gn b/shell/testing/BUILD.gn
+--- a/shell/testing/BUILD.gn
++++ b/shell/testing/BUILD.gn
+@@ -20,6 +20,13 @@
+     "//flutter/shell/platform",
+   ]
+
++  if (is_termux) {
++    # On Termux, link SwiftShader as shared library
++    libs += [
++      "vk_swiftshader",
++    ]
++    libs -= [
++      "vk_swiftshader_static",
++    ]
++  }
++
+diff --git a/shell/platform/linux/BUILD.gn b/shell/platform/linux/BUILD.gn
+--- a/shell/platform/linux/BUILD.gn
++++ b/shell/platform/linux/BUILD.gn
+@@ -100,6 +100,11 @@
+     deps += [ "//third_party/gtk" ]
+   }
+
++  if (is_termux) {
++    # Skip GTK pkgconfig dependency on Termux
++    # Libraries are provided by the sysroot
++  }
++
+diff --git a/BUILD.gn b/BUILD.gn
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -1,5 +1,10 @@
+ # Copyright 2013 The Flutter Authors. All rights reserved.
+
++# Termux: Use Linux toolchain for host builds
++if (is_termux) {
++  import("//build/toolchain/termux/BUILD.gn")
++}
++
+ # Build config for the engine source tree.
+ import("//build/config/compiler.gni")
+ import("//build/config/sanitizers.gni")

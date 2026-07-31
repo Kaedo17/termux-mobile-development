@@ -1,0 +1,15 @@
+Package: termux-flutter
+Version: 3.44.8
+Architecture: aarch64
+Maintainer: termux-flutter-installer contributors
+Depends: git, which, gtk3, xorgproto, ninja, cmake, clang, pkg-config, openjdk-17
+Homepage: https://github.com/flutter/flutter
+Description: Flutter SDK for Termux (Android)
+ Flutter makes it easy and fast to build beautiful apps for mobile and beyond.
+ This package provides the Flutter SDK with a Termux-compatible engine build.
+ .
+ Includes:
+  - Flutter SDK 3.44.8
+  - Pre-built engine for Termux (debug/release)
+  - Dart SDK
+  - Flutter toolchain

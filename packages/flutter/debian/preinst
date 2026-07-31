@@ -1,0 +1,16 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Pre-installation script for termux-flutter
+set -e
+
+# Ensure required dependencies are available
+if ! command -v git >/dev/null 2>&1; then
+    echo "Installing git..."
+    pkg install -y git
+fi
+
+if ! command -v clang >/dev/null 2>&1; then
+    echo "Installing clang..."
+    pkg install -y clang
+fi
+
+exit 0

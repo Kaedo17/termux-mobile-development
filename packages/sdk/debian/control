@@ -1,0 +1,15 @@
+Package: termux-sdk
+Version: 35.0.0
+Architecture: aarch64
+Maintainer: termux-flutter-installer contributors
+Depends: openjdk-17, p7zip
+Homepage: https://github.com/lzhiyong/termux-ndk
+Description: Android SDK for Termux (aarch64)
+ Android SDK tools pre-built for native Termux usage on aarch64 devices.
+ .
+ Includes:
+  - Android SDK
+  - Build Tools 35.0.0
+  - Platform Tools 35.0.2 (adb, fastboot)
+  - CMake 4.2.1
+  - Ninja 1.13.2
